@@ -1,0 +1,727 @@
+<div class="sr-only"><h2>Senanur's Flow — kişisel verimlilik uygulaması: pomodoro, hızlı notlar ve günlük dashboard</h2></div>
+
+<div id="flow-app" style="padding: 1rem 0; min-height: 700px;">
+
+  <!-- TOP BAR: Tarih + Selam + Motivation -->
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 0.5px solid var(--color-border-tertiary);">
+    <div>
+      <p style="font-size: 13px; color: var(--color-text-tertiary); margin: 0 0 4px;" id="today-date"></p>
+      <h1 style="font-size: 22px; margin: 0; font-weight: 500;" id="greeting">Günaydın, Senanur</h1>
+    </div>
+    <div style="text-align: right; max-width: 280px;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); font-style: italic; margin: 0; line-height: 1.5;" id="quote">"Küçük adımlar büyük dönüşüm yaratır."</p>
+    </div>
+  </div>
+
+  <!-- TAB NAVIGATION -->
+  <div style="display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 0.5px solid var(--color-border-tertiary);">
+    <button class="tab-btn active" data-tab="dashboard" style="background: transparent; border: none; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--color-text-primary); border-bottom: 2px solid var(--color-text-primary); margin-bottom: -0.5px;">
+      <i class="ti ti-home" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Akış
+    </button>
+    <button class="tab-btn" data-tab="pomodoro" style="background: transparent; border: none; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px;">
+      <i class="ti ti-clock" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Pomodoro
+    </button>
+    <button class="tab-btn" data-tab="notes" style="background: transparent; border: none; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px;">
+      <i class="ti ti-notes" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Notlar
+    </button>
+    <button class="tab-btn" data-tab="excel" style="background: transparent; border: none; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px;">
+      <i class="ti ti-table" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Sayfalarım
+    </button>
+    <button class="tab-btn" data-tab="shortcuts" style="background: transparent; border: none; padding: 10px 16px; cursor: pointer; font-size: 14px; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -0.5px;">
+      <i class="ti ti-link" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Kısayollar
+    </button>
+  </div>
+
+  <!-- ============ DASHBOARD TAB ============ -->
+  <div class="tab-content" id="tab-dashboard">
+
+    <!-- Hedefler -->
+    <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 16px;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 12px; font-weight: 500;">
+        <i class="ti ti-target" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Bugünün 3 hedefi
+      </p>
+      <div id="goals-container">
+        <div class="goal-item" style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <input type="checkbox" class="goal-check" data-idx="0" style="cursor: pointer;" />
+          <input type="text" class="goal-text" data-idx="0" placeholder="1. hedefin..." style="flex: 1; border: none; background: transparent; padding: 4px; font-size: 14px; color: var(--color-text-primary);" />
+        </div>
+        <div class="goal-item" style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 0.5px solid var(--color-border-tertiary);">
+          <input type="checkbox" class="goal-check" data-idx="1" style="cursor: pointer;" />
+          <input type="text" class="goal-text" data-idx="1" placeholder="2. hedefin..." style="flex: 1; border: none; background: transparent; padding: 4px; font-size: 14px; color: var(--color-text-primary);" />
+        </div>
+        <div class="goal-item" style="display: flex; align-items: center; gap: 10px; padding: 8px 0;">
+          <input type="checkbox" class="goal-check" data-idx="2" style="cursor: pointer;" />
+          <input type="text" class="goal-text" data-idx="2" placeholder="3. hedefin..." style="flex: 1; border: none; background: transparent; padding: 4px; font-size: 14px; color: var(--color-text-primary);" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Hızlı İstatistik Kartları -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px;">
+      <div style="background: var(--color-background-secondary); padding: 1rem; border-radius: var(--border-radius-md);">
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px;">Bugünkü Pomodoro</p>
+        <p style="font-size: 24px; font-weight: 500; margin: 0;" id="stat-pomo">0</p>
+      </div>
+      <div style="background: var(--color-background-secondary); padding: 1rem; border-radius: var(--border-radius-md);">
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px;">Notlar (toplam)</p>
+        <p style="font-size: 24px; font-weight: 500; margin: 0;" id="stat-notes">0</p>
+      </div>
+      <div style="background: var(--color-background-secondary); padding: 1rem; border-radius: var(--border-radius-md);">
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px;">Tamamlanan hedef</p>
+        <p style="font-size: 24px; font-weight: 500; margin: 0;" id="stat-goals">0/3</p>
+      </div>
+    </div>
+
+    <!-- Hızlı Not Alanı (Dashboard içinde mini) -->
+    <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 10px; font-weight: 500;">
+        <i class="ti ti-bolt" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Anlık Düşünce
+      </p>
+      <textarea id="quick-thought" placeholder="Şu an aklındaki şeyi buraya at, sonra Notlar sekmesinden detaylandırırsın..." style="width: 100%; min-height: 60px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px; font-size: 14px; font-family: inherit; resize: vertical; box-sizing: border-box;"></textarea>
+      <button id="save-thought" style="margin-top: 8px;">Kaydet</button>
+    </div>
+
+  </div>
+
+  <!-- ============ POMODORO TAB ============ -->
+  <div class="tab-content" id="tab-pomodoro" style="display: none;">
+
+    <div style="display: flex; flex-direction: column; align-items: center; padding: 2rem 0;">
+
+      <!-- Mode göstergesi -->
+      <div style="display: flex; gap: 8px; margin-bottom: 24px;">
+        <button class="pomo-mode active" data-mode="work" style="background: transparent; border: 0.5px solid var(--color-border-secondary); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px;">
+          🎯 Çalışma
+        </button>
+        <button class="pomo-mode" data-mode="short" style="background: transparent; border: 0.5px solid var(--color-border-tertiary); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px;">
+          ☕ Kısa Mola
+        </button>
+        <button class="pomo-mode" data-mode="long" style="background: transparent; border: 0.5px solid var(--color-border-tertiary); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 13px;">
+          🌸 Uzun Mola
+        </button>
+      </div>
+
+      <!-- Daire timer + cute character -->
+      <div style="position: relative; width: 280px; height: 280px; margin-bottom: 24px;">
+        <svg width="280" height="280" viewBox="0 0 280 280" style="position: absolute; top: 0; left: 0;">
+          <circle cx="140" cy="140" r="125" fill="none" stroke="var(--color-border-tertiary)" stroke-width="6"/>
+          <circle id="progress-ring" cx="140" cy="140" r="125" fill="none" stroke="#7F77DD" stroke-width="6" stroke-linecap="round" stroke-dasharray="785" stroke-dashoffset="0" transform="rotate(-90 140 140)" style="transition: stroke-dashoffset 1s linear;"/>
+        </svg>
+
+        <!-- Cat character in middle -->
+        <div id="cat-character" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 180px; text-align: center;">
+          <div style="font-size: 48px; margin-bottom: 4px; transition: transform 0.3s;" id="cat-emoji">🐱</div>
+          <div style="font-size: 32px; font-weight: 500; color: var(--color-text-primary);" id="timer-display">25:00</div>
+          <div style="font-size: 12px; color: var(--color-text-tertiary); margin-top: 4px;" id="cat-mood">Hazır olunca başlatalım!</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+        <button id="pomo-start" style="padding: 10px 28px; font-size: 14px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); cursor: pointer; font-weight: 500;">
+          <i class="ti ti-player-play" style="font-size:16px; vertical-align:-3px; margin-right:4px" aria-hidden="true"></i>Başlat
+        </button>
+        <button id="pomo-pause" style="padding: 10px 20px; font-size: 14px;">
+          <i class="ti ti-player-pause" style="font-size:16px; vertical-align:-3px;" aria-hidden="true"></i>
+        </button>
+        <button id="pomo-reset" style="padding: 10px 20px; font-size: 14px;">
+          <i class="ti ti-refresh" style="font-size:16px; vertical-align:-3px;" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- Ayarlar -->
+      <div style="width: 100%; max-width: 400px; background: var(--color-background-secondary); padding: 1rem 1.25rem; border-radius: var(--border-radius-md);">
+        <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 12px; font-weight: 500;">⚙️ Süreler (dakika)</p>
+
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+          <label style="font-size: 13px; min-width: 80px;">Çalışma</label>
+          <input type="range" id="work-time" min="5" max="60" step="5" value="25" style="flex: 1;"/>
+          <span id="work-time-val" style="min-width: 30px; font-size: 13px; font-weight: 500;">25</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+          <label style="font-size: 13px; min-width: 80px;">Kısa Mola</label>
+          <input type="range" id="short-time" min="1" max="15" step="1" value="5" style="flex: 1;"/>
+          <span id="short-time-val" style="min-width: 30px; font-size: 13px; font-weight: 500;">5</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+          <label style="font-size: 13px; min-width: 80px;">Uzun Mola</label>
+          <input type="range" id="long-time" min="10" max="30" step="5" value="15" style="flex: 1;"/>
+          <span id="long-time-val" style="min-width: 30px; font-size: 13px; font-weight: 500;">15</span>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 0.5px solid var(--color-border-tertiary);">
+          <label style="font-size: 13px;">
+            <input type="checkbox" id="sound-on" checked style="margin-right: 6px; vertical-align: middle;"/>Ses uyarısı
+          </label>
+          <span style="font-size: 12px; color: var(--color-text-tertiary);">Tamamlanan: <span id="completed-count" style="font-weight: 500; color: var(--color-text-primary);">0</span></span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ============ NOTES TAB ============ -->
+  <div class="tab-content" id="tab-notes" style="display: none;">
+
+    <!-- Yeni not ekleme -->
+    <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 16px;">
+      <input type="text" id="new-note-title" placeholder="Başlık (opsiyonel)" style="width: 100%; border: none; background: transparent; padding: 4px 0; font-size: 16px; font-weight: 500; margin-bottom: 8px; box-sizing: border-box;"/>
+      <textarea id="new-note-content" placeholder="Notunu buraya yaz..." style="width: 100%; min-height: 80px; border: none; background: transparent; padding: 0; font-size: 14px; resize: vertical; font-family: inherit; box-sizing: border-box;"></textarea>
+      <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px;">
+        <select id="new-note-tag" style="font-size: 13px; padding: 6px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary);">
+          <option value="">Etiket seç</option>
+          <option value="kariyer">🎯 Kariyer</option>
+          <option value="ogrenme">📚 Öğrenme</option>
+          <option value="fikir">💡 Fikir</option>
+          <option value="kisisel">🌸 Kişisel</option>
+          <option value="saglik">💪 Sağlık</option>
+        </select>
+        <div style="flex: 1;"></div>
+        <button id="save-note" style="padding: 8px 20px; font-size: 14px; background: var(--color-text-primary); color: var(--color-background-primary); border: none; border-radius: var(--border-radius-md); cursor: pointer;">Kaydet</button>
+      </div>
+    </div>
+
+    <!-- Filtre -->
+    <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+      <button class="filter-tag active" data-tag="" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-secondary); cursor: pointer;">Tümü</button>
+      <button class="filter-tag" data-tag="kariyer" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer;">🎯 Kariyer</button>
+      <button class="filter-tag" data-tag="ogrenme" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer;">📚 Öğrenme</button>
+      <button class="filter-tag" data-tag="fikir" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer;">💡 Fikir</button>
+      <button class="filter-tag" data-tag="kisisel" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer;">🌸 Kişisel</button>
+      <button class="filter-tag" data-tag="saglik" style="padding: 6px 12px; font-size: 12px; border-radius: 16px; border: 0.5px solid var(--color-border-tertiary); background: transparent; cursor: pointer;">💪 Sağlık</button>
+    </div>
+
+    <!-- Not listesi -->
+    <div id="notes-list"></div>
+
+  </div>
+
+  <!-- ============ EXCEL TAB ============ -->
+  <div class="tab-content" id="tab-excel" style="display: none;">
+
+    <div style="background: var(--color-background-secondary); padding: 1rem 1.25rem; border-radius: var(--border-radius-md); margin-bottom: 16px;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 8px; font-weight: 500;">
+        <i class="ti ti-info-circle" style="font-size:16px; vertical-align:-3px; margin-right:6px" aria-hidden="true"></i>Bu prototipte
+      </p>
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0; line-height: 1.5;">
+        Mevcut Excel sayfalarını listeliyor ve Google Sheets'e linklendirebilirsin. Tam Excel düzenleme için ayrı bir uygulama gerekir (SheetJS kütüphanesi ile mümkün). Şu an her sheet'e tıklayıp Google Sheets'inde aç → düzenle → geri dön rotası en pratik.
+      </p>
+    </div>
+
+    <div id="excel-list">
+      <!-- Excel referansları render edilecek -->
+    </div>
+
+    <!-- Yeni Excel referansı ekle -->
+    <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-top: 16px;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 10px; font-weight: 500;">+ Yeni Excel/Sheet ekle</p>
+      <input type="text" id="new-excel-name" placeholder="Excel adı (örn: Kariyer Sistemi)" style="width: 100%; padding: 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; box-sizing: border-box;"/>
+      <input type="url" id="new-excel-url" placeholder="Google Sheets URL'i (opsiyonel)" style="width: 100%; padding: 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; box-sizing: border-box;"/>
+      <button id="add-excel" style="padding: 8px 16px; font-size: 14px;">Ekle</button>
+    </div>
+
+  </div>
+
+  <!-- ============ SHORTCUTS TAB ============ -->
+  <div class="tab-content" id="tab-shortcuts" style="display: none;">
+
+    <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 16px;">Sıkça açtığın yerlere tek tıkla git.</p>
+
+    <div id="shortcuts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;">
+      <!-- Shortcuts render edilecek -->
+    </div>
+
+    <!-- Yeni kısayol ekle -->
+    <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem;">
+      <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 10px; font-weight: 500;">+ Yeni kısayol</p>
+      <input type="text" id="new-shortcut-name" placeholder="İsim (örn: Notion - Bugün)" style="width: 100%; padding: 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; box-sizing: border-box;"/>
+      <input type="url" id="new-shortcut-url" placeholder="URL" style="width: 100%; padding: 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; font-size: 14px; box-sizing: border-box;"/>
+      <input type="text" id="new-shortcut-icon" placeholder="Emoji (örn: 📝)" maxlength="2" style="width: 80px; padding: 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-right: 8px; font-size: 14px; box-sizing: border-box;"/>
+      <button id="add-shortcut" style="padding: 8px 16px; font-size: 14px;">Ekle</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(function() {
+  // ============ STATE ============
+  let state = {
+    goals: [{text: '', done: false}, {text: '', done: false}, {text: '', done: false}],
+    notes: [],
+    excels: [
+      {name: 'Kariyer Sistemi', url: '', sheets: ['Kariyer Haritası', 'Öğrenme Planı', 'Başvuru Takibi', 'Günlük Rutin', 'İlk 4 Hafta', 'Network']},
+      {name: 'Hayat Sistemi', url: '', sheets: ['Habit Tracker', 'Haftalık Review', 'Spor & Sağlık', 'Kişisel Gelişim', 'AI Kullanım']},
+      {name: 'Pozisyon & Şirket', url: '', sheets: ['Pozisyonlar', 'Şirketler', 'Ortak Yetkinlikler', 'Öncelik Matrisi']}
+    ],
+    shortcuts: [
+      {name: 'Notion - Bugün', url: 'https://notion.so', icon: '🌅'},
+      {name: 'LinkedIn', url: 'https://linkedin.com', icon: '💼'},
+      {name: 'Gmail', url: 'https://gmail.com', icon: '📧'},
+      {name: 'Google Sheets', url: 'https://sheets.google.com', icon: '📊'}
+    ],
+    pomo: {
+      mode: 'work',
+      times: {work: 25, short: 5, long: 15},
+      remaining: 25 * 60,
+      running: false,
+      interval: null,
+      completed: 0,
+      soundOn: true,
+      todayCount: 0
+    }
+  };
+
+  // ============ LOAD FROM STORAGE ============
+  function loadState() {
+    try {
+      const saved = localStorage.getItem('senanursFlow');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        Object.assign(state.goals, parsed.goals || state.goals);
+        state.notes = parsed.notes || [];
+        if (parsed.excels) state.excels = parsed.excels;
+        if (parsed.shortcuts) state.shortcuts = parsed.shortcuts;
+        if (parsed.pomo) {
+          state.pomo.times = parsed.pomo.times || state.pomo.times;
+          state.pomo.completed = parsed.pomo.completed || 0;
+          state.pomo.todayCount = parsed.pomo.todayCount || 0;
+          state.pomo.soundOn = parsed.pomo.soundOn !== false;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('senanursFlow', JSON.stringify({
+        goals: state.goals,
+        notes: state.notes,
+        excels: state.excels,
+        shortcuts: state.shortcuts,
+        pomo: {
+          times: state.pomo.times,
+          completed: state.pomo.completed,
+          todayCount: state.pomo.todayCount,
+          soundOn: state.pomo.soundOn
+        }
+      }));
+    } catch (e) {}
+  }
+
+  // ============ TARİH & SELAM ============
+  function updateDateGreeting() {
+    const now = new Date();
+    const aylar = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+    const gunler = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+    document.getElementById('today-date').textContent = `${gunler[now.getDay()]}, ${now.getDate()} ${aylar[now.getMonth()]} ${now.getFullYear()}`;
+
+    const hour = now.getHours();
+    let selam = 'Merhaba';
+    if (hour < 11) selam = 'Günaydın';
+    else if (hour < 17) selam = 'İyi günler';
+    else if (hour < 21) selam = 'İyi akşamlar';
+    else selam = 'İyi geceler';
+    document.getElementById('greeting').textContent = `${selam}, Senanur`;
+
+    // Daily quote
+    const quotes = [
+      'Küçük adımlar büyük dönüşüm yaratır.',
+      'Sürekli olmak, mükemmel olmaktan iyidir.',
+      'Sistem seni taşıyor, sen sadece sisteme güven.',
+      'Bugünün küçük tercihi yarının büyük farkı.',
+      'Akışta kalmak, mükemmel olmaktan değerli.',
+      'Hareket, kararsızlığın panzehiridir.',
+      'Şu an yapabileceğin tek şey, bir sonraki adım.'
+    ];
+    const dayIdx = now.getDate() % quotes.length;
+    document.getElementById('quote').textContent = `"${quotes[dayIdx]}"`;
+  }
+
+  // ============ TAB SWITCHING ============
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.color = 'var(--color-text-secondary)';
+        b.style.borderBottom = '2px solid transparent';
+      });
+      btn.classList.add('active');
+      btn.style.color = 'var(--color-text-primary)';
+      btn.style.borderBottom = '2px solid var(--color-text-primary)';
+
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+    });
+  });
+
+  // ============ GOALS ============
+  function renderGoals() {
+    state.goals.forEach((g, i) => {
+      const text = document.querySelector(`.goal-text[data-idx="${i}"]`);
+      const check = document.querySelector(`.goal-check[data-idx="${i}"]`);
+      if (text) text.value = g.text;
+      if (check) check.checked = g.done;
+      if (text && g.done) text.style.textDecoration = 'line-through';
+      if (text && !g.done) text.style.textDecoration = 'none';
+    });
+    updateStats();
+  }
+
+  document.querySelectorAll('.goal-text').forEach(input => {
+    input.addEventListener('input', e => {
+      state.goals[parseInt(e.target.dataset.idx)].text = e.target.value;
+      saveState();
+    });
+  });
+  document.querySelectorAll('.goal-check').forEach(check => {
+    check.addEventListener('change', e => {
+      const i = parseInt(e.target.dataset.idx);
+      state.goals[i].done = e.target.checked;
+      const text = document.querySelector(`.goal-text[data-idx="${i}"]`);
+      text.style.textDecoration = e.target.checked ? 'line-through' : 'none';
+      saveState();
+      updateStats();
+    });
+  });
+
+  // ============ STATS ============
+  function updateStats() {
+    document.getElementById('stat-pomo').textContent = state.pomo.todayCount;
+    document.getElementById('stat-notes').textContent = state.notes.length;
+    const done = state.goals.filter(g => g.done).length;
+    document.getElementById('stat-goals').textContent = `${done}/3`;
+  }
+
+  // ============ QUICK THOUGHT ============
+  document.getElementById('save-thought').addEventListener('click', () => {
+    const text = document.getElementById('quick-thought').value.trim();
+    if (!text) return;
+    state.notes.unshift({
+      id: Date.now(),
+      title: '',
+      content: text,
+      tag: 'fikir',
+      date: new Date().toISOString()
+    });
+    document.getElementById('quick-thought').value = '';
+    saveState();
+    renderNotes();
+    updateStats();
+    // Mini feedback
+    const btn = document.getElementById('save-thought');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Kaydedildi';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+
+  // ============ NOTES ============
+  let activeFilter = '';
+
+  document.getElementById('save-note').addEventListener('click', () => {
+    const title = document.getElementById('new-note-title').value.trim();
+    const content = document.getElementById('new-note-content').value.trim();
+    const tag = document.getElementById('new-note-tag').value;
+    if (!content) return;
+    state.notes.unshift({
+      id: Date.now(),
+      title: title || 'Başlıksız',
+      content: content,
+      tag: tag || 'kisisel',
+      date: new Date().toISOString()
+    });
+    document.getElementById('new-note-title').value = '';
+    document.getElementById('new-note-content').value = '';
+    document.getElementById('new-note-tag').value = '';
+    saveState();
+    renderNotes();
+    updateStats();
+  });
+
+  document.querySelectorAll('.filter-tag').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.tag;
+      document.querySelectorAll('.filter-tag').forEach(b => {
+        b.style.background = 'transparent';
+        b.style.border = '0.5px solid var(--color-border-tertiary)';
+      });
+      btn.style.background = 'var(--color-background-secondary)';
+      btn.style.border = '0.5px solid var(--color-border-secondary)';
+      renderNotes();
+    });
+  });
+
+  function renderNotes() {
+    const list = document.getElementById('notes-list');
+    if (!list) return;
+    const filtered = activeFilter ? state.notes.filter(n => n.tag === activeFilter) : state.notes;
+    if (filtered.length === 0) {
+      list.innerHTML = '<p style="font-size: 14px; color: var(--color-text-tertiary); text-align: center; padding: 2rem 0;">Henüz not yok. Yukarıdan ekle.</p>';
+      return;
+    }
+    const tagEmojis = {kariyer: '🎯', ogrenme: '📚', fikir: '💡', kisisel: '🌸', saglik: '💪'};
+    list.innerHTML = filtered.map(n => {
+      const d = new Date(n.date);
+      const dateStr = `${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `
+        <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 16px; margin-bottom: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <p style="font-weight: 500; font-size: 14px; margin: 0;">${tagEmojis[n.tag] || ''} ${escapeHtml(n.title)}</p>
+            <button onclick="window.deleteNote(${n.id})" style="background: transparent; border: none; cursor: pointer; color: var(--color-text-tertiary); padding: 0;" aria-label="Sil">
+              <i class="ti ti-trash" style="font-size: 14px;"></i>
+            </button>
+          </div>
+          <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0 0 6px; white-space: pre-wrap; line-height: 1.5;">${escapeHtml(n.content)}</p>
+          <p style="font-size: 11px; color: var(--color-text-tertiary); margin: 0;">${dateStr}</p>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.deleteNote = function(id) {
+    state.notes = state.notes.filter(n => n.id !== id);
+    saveState();
+    renderNotes();
+    updateStats();
+  };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ============ EXCEL TAB ============
+  function renderExcels() {
+    const container = document.getElementById('excel-list');
+    if (!container) return;
+    container.innerHTML = state.excels.map((e, idx) => `
+      <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <p style="font-weight: 500; font-size: 15px; margin: 0;">📊 ${escapeHtml(e.name)}</p>
+          ${e.url ? `<a href="${escapeHtml(e.url)}" target="_blank" style="font-size: 12px; color: var(--color-text-info); text-decoration: none;">Aç <i class="ti ti-external-link" style="font-size: 12px; vertical-align: -1px;"></i></a>` : '<span style="font-size: 11px; color: var(--color-text-tertiary);">URL yok</span>'}
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          ${e.sheets.map(s => `<span style="font-size: 11px; padding: 4px 10px; background: var(--color-background-secondary); border-radius: 12px; color: var(--color-text-secondary);">${escapeHtml(s)}</span>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('add-excel').addEventListener('click', () => {
+    const name = document.getElementById('new-excel-name').value.trim();
+    const url = document.getElementById('new-excel-url').value.trim();
+    if (!name) return;
+    state.excels.push({name, url, sheets: []});
+    document.getElementById('new-excel-name').value = '';
+    document.getElementById('new-excel-url').value = '';
+    saveState();
+    renderExcels();
+  });
+
+  // ============ SHORTCUTS ============
+  function renderShortcuts() {
+    const grid = document.getElementById('shortcuts-grid');
+    if (!grid) return;
+    grid.innerHTML = state.shortcuts.map((s, idx) => `
+      <a href="${escapeHtml(s.url)}" target="_blank" style="text-decoration: none; color: inherit;">
+        <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 16px; text-align: center; cursor: pointer; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--color-border-secondary)'" onmouseout="this.style.borderColor='var(--color-border-tertiary)'">
+          <div style="font-size: 28px; margin-bottom: 6px;">${escapeHtml(s.icon)}</div>
+          <p style="font-size: 13px; margin: 0; color: var(--color-text-primary);">${escapeHtml(s.name)}</p>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  document.getElementById('add-shortcut').addEventListener('click', () => {
+    const name = document.getElementById('new-shortcut-name').value.trim();
+    const url = document.getElementById('new-shortcut-url').value.trim();
+    const icon = document.getElementById('new-shortcut-icon').value.trim() || '🔗';
+    if (!name || !url) return;
+    state.shortcuts.push({name, url, icon});
+    document.getElementById('new-shortcut-name').value = '';
+    document.getElementById('new-shortcut-url').value = '';
+    document.getElementById('new-shortcut-icon').value = '';
+    saveState();
+    renderShortcuts();
+  });
+
+  // ============ POMODORO ============
+  const catFaces = {
+    idle: {emoji: '🐱', mood: 'Hazır olunca başlatalım!'},
+    work: {emoji: '🧐', mood: 'Odakta kal, sen yapabilirsin!'},
+    short: {emoji: '😌', mood: 'Mola zamanı, biraz nefes al'},
+    long: {emoji: '🥰', mood: 'Uzun mola, kendine iyi bak!'},
+    done: {emoji: '🎉', mood: 'Süper iş çıkardın!'}
+  };
+
+  function updateTimerDisplay() {
+    const m = Math.floor(state.pomo.remaining / 60);
+    const s = state.pomo.remaining % 60;
+    document.getElementById('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+
+    // Progress ring
+    const total = state.pomo.times[state.pomo.mode] * 60;
+    const progress = state.pomo.remaining / total;
+    const offset = 785 * (1 - progress);
+    document.getElementById('progress-ring').style.strokeDashoffset = offset;
+
+    // Cat mood
+    if (state.pomo.running) {
+      const c = catFaces[state.pomo.mode];
+      document.getElementById('cat-emoji').textContent = c.emoji;
+      document.getElementById('cat-mood').textContent = c.mood;
+    }
+  }
+
+  function setMode(mode) {
+    state.pomo.mode = mode;
+    state.pomo.remaining = state.pomo.times[mode] * 60;
+    state.pomo.running = false;
+    clearInterval(state.pomo.interval);
+
+    document.querySelectorAll('.pomo-mode').forEach(b => {
+      b.style.border = '0.5px solid var(--color-border-tertiary)';
+    });
+    document.querySelector(`.pomo-mode[data-mode="${mode}"]`).style.border = '0.5px solid var(--color-border-secondary)';
+
+    // Color of progress ring per mode
+    const colors = {work: '#7F77DD', short: '#5DCAA5', long: '#F0997B'};
+    document.getElementById('progress-ring').setAttribute('stroke', colors[mode]);
+
+    const c = catFaces.idle;
+    document.getElementById('cat-emoji').textContent = c.emoji;
+    document.getElementById('cat-mood').textContent = c.mood;
+
+    updateTimerDisplay();
+    document.getElementById('pomo-start').innerHTML = '<i class="ti ti-player-play" style="font-size:16px; vertical-align:-3px; margin-right:4px" aria-hidden="true"></i>Başlat';
+  }
+
+  document.querySelectorAll('.pomo-mode').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  document.getElementById('pomo-start').addEventListener('click', () => {
+    if (state.pomo.running) return;
+    state.pomo.running = true;
+
+    // Cat animation - happy when started
+    const cat = document.getElementById('cat-emoji');
+    cat.style.transform = 'scale(1.2)';
+    setTimeout(() => cat.style.transform = 'scale(1)', 300);
+
+    const c = catFaces[state.pomo.mode];
+    document.getElementById('cat-emoji').textContent = c.emoji;
+    document.getElementById('cat-mood').textContent = c.mood;
+
+    state.pomo.interval = setInterval(() => {
+      state.pomo.remaining--;
+      updateTimerDisplay();
+
+      if (state.pomo.remaining <= 0) {
+        clearInterval(state.pomo.interval);
+        state.pomo.running = false;
+
+        // Increment count
+        if (state.pomo.mode === 'work') {
+          state.pomo.completed++;
+          state.pomo.todayCount++;
+          document.getElementById('completed-count').textContent = state.pomo.completed;
+          updateStats();
+        }
+        saveState();
+
+        // Celebrate cat
+        const c = catFaces.done;
+        document.getElementById('cat-emoji').textContent = c.emoji;
+        document.getElementById('cat-mood').textContent = c.mood;
+
+        // Sound
+        if (state.pomo.soundOn) {
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.frequency.value = 800;
+            g.gain.value = 0.2;
+            o.start();
+            o.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.3);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+            o.stop(ctx.currentTime + 0.5);
+          } catch(e) {}
+        }
+      }
+    }, 1000);
+
+    document.getElementById('pomo-start').innerHTML = '<i class="ti ti-player-play" style="font-size:16px; vertical-align:-3px; margin-right:4px" aria-hidden="true"></i>Çalışıyor';
+  });
+
+  document.getElementById('pomo-pause').addEventListener('click', () => {
+    if (!state.pomo.running) return;
+    state.pomo.running = false;
+    clearInterval(state.pomo.interval);
+    document.getElementById('pomo-start').innerHTML = '<i class="ti ti-player-play" style="font-size:16px; vertical-align:-3px; margin-right:4px" aria-hidden="true"></i>Devam';
+    document.getElementById('cat-mood').textContent = 'Durakta...';
+  });
+
+  document.getElementById('pomo-reset').addEventListener('click', () => {
+    state.pomo.running = false;
+    clearInterval(state.pomo.interval);
+    setMode(state.pomo.mode);
+  });
+
+  // Pomo settings
+  document.getElementById('work-time').addEventListener('input', e => {
+    state.pomo.times.work = parseInt(e.target.value);
+    document.getElementById('work-time-val').textContent = e.target.value;
+    if (state.pomo.mode === 'work' && !state.pomo.running) {
+      state.pomo.remaining = state.pomo.times.work * 60;
+      updateTimerDisplay();
+    }
+    saveState();
+  });
+  document.getElementById('short-time').addEventListener('input', e => {
+    state.pomo.times.short = parseInt(e.target.value);
+    document.getElementById('short-time-val').textContent = e.target.value;
+    if (state.pomo.mode === 'short' && !state.pomo.running) {
+      state.pomo.remaining = state.pomo.times.short * 60;
+      updateTimerDisplay();
+    }
+    saveState();
+  });
+  document.getElementById('long-time').addEventListener('input', e => {
+    state.pomo.times.long = parseInt(e.target.value);
+    document.getElementById('long-time-val').textContent = e.target.value;
+    if (state.pomo.mode === 'long' && !state.pomo.running) {
+      state.pomo.remaining = state.pomo.times.long * 60;
+      updateTimerDisplay();
+    }
+    saveState();
+  });
+  document.getElementById('sound-on').addEventListener('change', e => {
+    state.pomo.soundOn = e.target.checked;
+    saveState();
+  });
+
+  // ============ INIT ============
+  loadState();
+  updateDateGreeting();
+  renderGoals();
+  renderNotes();
+  renderExcels();
+  renderShortcuts();
+  document.getElementById('work-time').value = state.pomo.times.work;
+  document.getElementById('work-time-val').textContent = state.pomo.times.work;
+  document.getElementById('short-time').value = state.pomo.times.short;
+  document.getElementById('short-time-val').textContent = state.pomo.times.short;
+  document.getElementById('long-time').value = state.pomo.times.long;
+  document.getElementById('long-time-val').textContent = state.pomo.times.long;
+  document.getElementById('sound-on').checked = state.pomo.soundOn;
+  document.getElementById('completed-count').textContent = state.pomo.completed;
+  setMode('work');
+  updateStats();
+
+})();
+</script>
